@@ -25,9 +25,11 @@ input:focus-visible+span{outline:3px solid #e7aa41}button{font-weight:600;width:
 #done{text-align:center;padding:36px 23px 0}h2{margin:12px 0;font-size:23px}
 .tick{width:54px;background:#daf5eb;color:#027466;border-radius:50%;margin:auto;font:32px/54px system-ui}
 #summary{margin:22px 0;text-align:left;font-size:15px;background:#f0f6f7;border-radius:12px;padding:12px 16px}#summary div{margin:6px 0}
-#receipt{display:block;font:bold 20px/2 monospace;letter-spacing:1px;margin:6px auto 12px}
+#receipt{display:block;overflow-wrap:anywhere;font:bold 17px/2 monospace;letter-spacing:1px;margin:6px auto 12px}
 #again{margin-top:8px;border:0;color:#057366}
 @media(min-width:550px){main{margin:24px auto;min-height:0;border-radius:22px;overflow:hidden;box-shadow:0 12px 48px #173b5010}}
+@media(max-height:800px){header{padding:13px 18px}h1{margin-top:10px;font-size:25px}header svg{width:39%}section{padding:12px 18px 0}fieldset{margin-bottom:13px}legend{margin-bottom:6px}.choices{gap:6px}progress{margin-bottom:12px}label span{min-height:44px;padding:9px 4px}input:checked+span{padding:8px 3px}.note{margin:10px auto}}
+@media(max-width:355px){label span{font-size:14px}header svg{width:36%}h1{font-size:24px}}
 </style>
 <main>
 <header>
@@ -50,7 +52,7 @@ input:focus-visible+span{outline:3px solid #e7aa41}button{font-weight:600;width:
 <small class=note id=notice></small>
 </section>
 <div id=done hidden aria-live=polite><div class=tick>✓</div><h2 id=result></h2><p id=explain></p><div id=summary></div>
-<small>体验回执码</small><output id=receipt></output><button class=primary id=copy>复制回执</button><button id=again>重新体验</button></div>
+<small>体验回执码</small><output id=receipt></output><button class=primary id=copy>复制回执链接</button><button id=again>重新体验</button></div>
 </main>
-<script src="app.js"></script>
+<script src="app.js?v=2"></script>
 </html>

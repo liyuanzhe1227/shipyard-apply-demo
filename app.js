@@ -7,7 +7,7 @@ const fields=[
  ['单程通勤能接受多久？','30 分钟内','1 小时内','1 小时以上','希望有住宿'],
  ['什么时候方便试焊？','最近 3 天','一周内','周末','时间待定']
 ]
-const params=new URLSearchParams(location.hash.slice(1)),site=['1','2','3'].includes(params.get('s'))?params.get('s'):'0'
+const params=new URLSearchParams(location.hash.slice(1)),ticket=params.get('r')||'',valid=/^TX1-[0-3]{7}-[A-F0-9]{8}$/.test(ticket),site=valid?ticket[4]:['1','2','3'].includes(params.get('s'))?params.get('s'):'0'
 const stations=['扫码体验站','港区东站','滨海社区站','南苑站']
 $('#station').textContent='嘉兴 · '+stations[+site]
 let step=0,answers=[],waiting=false
@@ -33,12 +33,19 @@ $('#next').onclick=async()=>{
  if(!step){step=1;render();return}
  waiting=true
  const code='TX1-'+site+answers.join('')+'-'+[...crypto.getRandomValues(new Uint8Array(4))].map(x=>x.toString(16).padStart(2,'0')).join('').toUpperCase()
+ showTicket(code,false)
+}
+function showTicket(code,readOnly){
  $('#receipt').textContent=code
  $('#summary').innerHTML=fields.map((a,i)=>'<div class=row><small>'+['焊工经验','焊接方法','焊接材料','常用焊位','通勤时间','试焊时间'][i]+'</small><b>'+a[answers[i]+1]+'</b></div>').join('')
- $('#result').textContent='体验回执已生成'
- $('#explain').textContent='结果仅在本机生成。可复制回执给测试人员，离开页面前请保存。'
+ $('#result').textContent=readOnly?'模拟报名详情':'体验回执已生成'
+ $('#explain').textContent=readOnly?'此回执由填写者分享，仅用于测试。':'尚未发送。复制下方链接，发给测试人员即可查看你的选择。'
  $('#entry').hidden=true;$('#done').hidden=false;window.scrollTo(0,0);waiting=false
 }
-$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText($('#receipt').value);$('#copy').textContent='已复制'}catch{let r=document.createRange();r.selectNodeContents($('#receipt'));let s=getSelection();s.removeAllRanges();s.addRange(r);$('#copy').textContent='请长按复制回执'}}
-$('#again').onclick=()=>{answers=[];step=0;$('#entry').hidden=false;$('#done').hidden=true;$('#copy').textContent='复制回执';render()}
-render()
+$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(ticketUrl());$('#copy').textContent='已复制'}catch{$('#receipt').textContent=ticketUrl();let r=document.createRange();r.selectNodeContents($('#receipt'));let s=getSelection();s.removeAllRanges();s.addRange(r);$('#copy').textContent='请长按复制回执'}}
+$('#again').onclick=()=>{location.replace(location.pathname+'#s='+site);answers=[];step=0;$('#entry').hidden=false;$('#done').hidden=true;$('#copy').textContent='复制回执链接';render()}
+function ticketUrl(){return location.origin+location.pathname+'#r='+$('#receipt').textContent.split('#r=').pop()}
+if(valid){
+ answers=ticket.slice(5,11).split('').map(Number)
+ showTicket(ticket,true)
+}else render()
