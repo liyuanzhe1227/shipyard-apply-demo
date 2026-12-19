@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>船厂焊工报名 · 嘉兴体验站</title>
+<style>
+[hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;background:#edf3f6;color:#12354c;font:16px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
+main{max-width:490px;margin:auto;min-height:100vh;background:white;padding-bottom:22px}
+header{position:relative;overflow:hidden;background:#10394e;color:#fff;padding:21px 22px 18px}
+header svg{position:absolute;bottom:0;right:0;width:46%;max-width:212px}
+.row,nav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header span{color:#a5eee0;font-weight:600;font-size:14px}header b{font-size:12px;padding:3px 10px;border:1px solid #a5eee080;border-radius:30px;color:#ccfff3}
+h1{font-size:28px;margin:20px 0 2px;letter-spacing:1px}p{margin:0}header p{font-size:14px;color:#dbebee}
+section{padding:18px 21px 0}small,nav{font-size:13px;color:#567283}nav strong{color:#007466}progress{appearance:none;width:100%;height:5px;display:block;border:0;margin:8px 0 20px;border-radius:5px;overflow:hidden}
+progress::-webkit-progress-bar{background:#e4eeef}progress::-webkit-progress-value{background:#10a68f}progress::-moz-progress-bar{background:#10a68f}
+fieldset{border:0;margin:0 0 20px;padding:0;min-width:0}legend{font-weight:650;font-size:17px;padding:0;margin-bottom:9px}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+button,label span{display:block;font:inherit;font-size:16px;cursor:pointer;border-radius:11px;min-height:48px;border:1px solid #d7e2e6;color:inherit;background:#fff;text-align:center;padding:11px 6px;touch-action:manipulation}
+label{position:relative}input{position:absolute;opacity:0;width:1px;height:1px}input:checked+span{background:#e4f7f2;border:2px solid #008575;color:#006a5b;font-weight:600;padding:10px 5px}
+input:focus-visible+span{outline:3px solid #e7aa41}button{font-weight:600;width:100%}
+.primary{color:white;background:#007e70;border:0;padding:14px}button:disabled{background:#92aaa9}
+.note{display:block;margin:14px auto;text-align:center;font-size:13px;color:#617986}
+#back{width:32%}#message{text-align:center;color:#a74812;font-size:14px;margin-bottom:9px}
+#done{text-align:center;padding:36px 23px 0}h2{margin:12px 0;font-size:23px}
+.tick{width:54px;background:#daf5eb;color:#027466;border-radius:50%;margin:auto;font:32px/54px system-ui}
+#summary{margin:22px 0;text-align:left;font-size:15px;background:#f0f6f7;border-radius:12px;padding:12px 16px}#summary div{margin:6px 0}
+#receipt{display:block;font:bold 20px/2 monospace;letter-spacing:1px;margin:6px auto 12px}
+#again{margin-top:8px;border:0;color:#057366}
+@media(min-width:550px){main{margin:24px auto;min-height:0;border-radius:22px;overflow:hidden;box-shadow:0 12px 48px #173b5010}}
+</style>
+<main>
+<header>
+<div class=row><span id=station>嘉兴 · 体验站</span><b>模拟报名</b></div>
+<h1>船厂焊工</h1><p>船体分段焊接</p>
+<svg viewBox="0 0 208 115" aria-hidden=true>
+<g fill="none" stroke="#579299" stroke-width="2"><path d="M168 87V19L91 39H200L168 19M168 19L99 39M110 39V56M107 55q0 7 6 2M175 42V88M167 52l8 9-8 10 8 9"/></g>
+<path fill="#8cd9c9" d="M41 79V59H54V46H82V58H98V79Z"/><path fill="#e5faf3" d="M52 45h33v5H52zm8-3V31h2v11z"/>
+<path stroke="#184258" stroke-width="5" stroke-dasharray="7 4" d="M54 55H82M49 68H92"/>
+<path fill="#348484" d="M104 66h23v12h-23zM130 66h22v12h-22z"/>
+<path fill="#39b9a6" d="M20 76h133l13-9h35l-25 35H37Z"/><path fill="#e6ad61" d="M30 92h154l-9 11H37Z"/>
+<path fill="#116074" d="M0 101q13-9 26 0t26 0t26 0t26 0t26 0t26 0t26 0t26 0v14H0Z"/><path fill="none" stroke="#70cbbb" stroke-width="2" d="M8 109h38m28-2h48m36 2h22"/>
+</svg>
+</header>
+<section id=entry>
+<nav><strong id=part></strong><span id=count></span></nav><progress max=2 value=1></progress>
+<div id=fields></div>
+<p id=message role=status></p>
+<div class=row><button id=back hidden>上一步</button><button class=primary id=next>下一步 →</button></div>
+<small class=note id=notice></small>
+</section>
+<div id=done hidden aria-live=polite><div class=tick>✓</div><h2 id=result></h2><p id=explain></p><div id=summary></div>
+<small>体验回执码</small><output id=receipt></output><button class=primary id=copy>复制回执</button><button id=again>重新体验</button></div>
+</main>
+<script src="app.js"></script>
+</html>
