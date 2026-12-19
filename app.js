@@ -10,7 +10,7 @@ const fields=[
 const params=new URLSearchParams(location.hash.slice(1)),ticket=params.get('r')||'',valid=/^TX1-[0-3]{7}-[A-F0-9]{8}$/.test(ticket),site=valid?ticket[4]:['1','2','3'].includes(params.get('s'))?params.get('s'):'0'
 const stations=['扫码体验站','港区东站','滨海社区站','南苑站']
 $('#station').textContent='嘉兴 · '+stations[+site]
-let step=0,answers=[],waiting=false
+let step=0,answers=[],waiting=false,pending=''
 function render(){
  $('#part').textContent=['焊接经历','试焊安排'][step]
  $('#count').textContent='第 '+(step+1)+' 步 / 共 2 步'
@@ -18,8 +18,8 @@ function render(){
  $('#fields').innerHTML=fields.map(([question,...opts],i)=>Math.floor(i/3)===step?'<fieldset><legend>'+question+'</legend><div class=choices>'+opts.map((o,n)=>'<label><input type=radio name=q'+i+' value='+n+' '+(answers[i]===n?'checked':'')+'><span>'+o+'</span></label>').join('')+'</div></fieldset>':'').join('')
  $('#message').textContent=''
  $('#back').hidden=!step
- $('#next').textContent=step?'生成体验回执':'下一步 →'
- $('#notice').textContent='仅供测试 · 无需姓名、电话或证件 · 不会实际应聘'
+ $('#next').textContent=step?'提交模拟报名':'下一步 →'
+ $('#notice').textContent='仅测试 · 提交六项选择至演示库 · 无需个人信息'
  window.scrollTo(0,0)
 }
 $('#fields').onchange=e=>{answers[+e.target.name.slice(1)]=+e.target.value;$('#message').textContent=''}
@@ -33,13 +33,37 @@ $('#next').onclick=async()=>{
  if(!step){step=1;render();return}
  waiting=true
  const code='TX1-'+site+answers.join('')+'-'+[...crypto.getRandomValues(new Uint8Array(4))].map(x=>x.toString(16).padStart(2,'0')).join('').toUpperCase()
- showTicket(code,false)
+ pending=code
+ await sendCode()
 }
-function showTicket(code,readOnly){
+async function sendCode(){
+ const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),15000)
+ waiting=true
+ $('#next').disabled=$('#back').disabled=$('#retry').disabled=$('#again').disabled=true
+ $('#next').textContent='正在保存…'
+ $('#fields').inert=true
+ let saved=false
+ try{
+  let {service}=await (await fetch('endpoint.json',{cache:'no-store',signal:ctrl.signal})).json()
+  if(!/^https:\/\/[a-z0-9-]+\.(trycloudflare\.com|up\.railway\.app)$/.test(service))throw Error()
+  let r=await fetch(service+'/submit',{method:'POST',body:pending,signal:ctrl.signal,credentials:'omit',redirect:'error'})
+  let data=await r.json()
+  saved=r.ok&&data.saved===true&&data.code===pending
+ }catch{}finally{
+  clearTimeout(timer);$('#fields').inert=false
+  $('#next').disabled=$('#back').disabled=$('#retry').disabled=$('#again').disabled=false
+  showTicket(pending,false,saved)
+ }
+}
+$('#retry').onclick=sendCode
+function showTicket(code,readOnly,saved=false){
+ $('#retry').hidden=readOnly||saved
+ $('.tick').textContent=readOnly?'✓':saved?'✓':'!'
+
  $('#receipt').textContent=code
  $('#summary').innerHTML=fields.map((a,i)=>'<div class=row><small>'+['焊工经验','焊接方法','焊接材料','常用焊位','通勤时间','试焊时间'][i]+'</small><b>'+a[answers[i]+1]+'</b></div>').join('')
- $('#result').textContent=readOnly?'模拟报名详情':'体验回执已生成'
- $('#explain').textContent=readOnly?'此回执由填写者分享，仅用于测试。':'尚未发送。复制下方链接，发给测试人员即可查看你的选择。'
+ $('#result').textContent=readOnly?'模拟报名详情':saved?'报名已保存':'尚未确认保存'
+ $('#explain').textContent=readOnly?'分享内容仅供测试，不代表已入库。':saved?'已写入招聘演示库，可凭回执核对。':'请重试，或复制回执链接保存选择。重试不会重复建档。'
  $('#entry').hidden=true;$('#done').hidden=false;window.scrollTo(0,0);waiting=false
 }
 $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(ticketUrl());$('#copy').textContent='已复制'}catch{$('#receipt').textContent=ticketUrl();let r=document.createRange();r.selectNodeContents($('#receipt'));let s=getSelection();s.removeAllRanges();s.addRange(r);$('#copy').textContent='请长按复制回执'}}
